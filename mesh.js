@@ -4,7 +4,7 @@ const canvas=document.getElementById("mesh"), art=document.getElementById("artwo
 const ctx=canvas?.getContext("2d"); if(!ctx)return;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 let w=0,h=0,t=0,last=0,frame=0,mx=0,my=0;
-const nodes=Array.from({length:160},(_,i)=>({x:Math.sin(i*127.1)*1.8,y:Math.cos(i*311.7)*1.5,z:Math.sin(i*74.3)*1.2}));
+const nodes=Array.from({length:innerWidth<=650?65:160},(_,i)=>({x:Math.sin(i*127.1)*1.8,y:Math.cos(i*311.7)*1.5,z:Math.sin(i*74.3)*1.2}));
 function draw(){
  ctx.clearRect(0,0,w,h);
  const angle=t*.035+scrollY*.00006, c=Math.cos(angle),s=Math.sin(angle);

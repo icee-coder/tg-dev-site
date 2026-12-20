@@ -1,5 +1,16 @@
 (() => {
   "use strict";
+  const pet = document.querySelector(".pet-hero");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  pet?.addEventListener("click", () => {
+    if (reducedMotion.matches) return;
+    pet.classList.remove("pet-happy");
+    void pet.offsetWidth;
+    pet.classList.add("pet-happy");
+  });
+  pet?.addEventListener("animationend", (event) => {
+    if (event.animationName === "pet-hop") pet.classList.remove("pet-happy");
+  });
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
