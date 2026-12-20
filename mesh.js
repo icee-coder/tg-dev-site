@@ -8,13 +8,13 @@ const nodes=Array.from({length:innerWidth<=650?65:160},(_,i)=>({x:Math.sin(i*127
 function draw(){
  ctx.clearRect(0,0,w,h);
  const angle=t*.035+scrollY*.00006, c=Math.cos(angle),s=Math.sin(angle);
- const pts=nodes.map(p=>{const x=p.x*c-p.z*s,z=p.x*s+p.z*c;const scale=3/(3+z);return{x:w/2+x*w*.4*scale+mx*12,y:h/2+p.y*h*.45*scale+my*9,z};});
+ const pts=nodes.map(p=>{const x=p.x*c-p.z*s,z=p.x*s+p.z*c;const scale=3/(3+z);return{x:w/2+x*w*.4*scale+mx*12,y:h/2+(p.y+Math.sin(t*.6+p.x*2)*.06)*h*.45*scale+my*9,z};});
  ctx.lineWidth=.65;
  for(let i=0;i<pts.length;i++){
   const p=pts[i];
   for(let j=i+1;j<pts.length;j++){
    const q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);
-   if(d<200){ctx.strokeStyle="rgba(175,158,205,"+((1-d/200)*.38)+")";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+   if(d<200){const pulse=Math.max(0,Math.sin(t*.8+i*.19+j*.07)-.85);ctx.strokeStyle="rgba(175,158,205,"+((1-d/200)*(.30+pulse*1.5))+")";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
   }
   ctx.fillStyle="rgba(204,194,227,.45)";ctx.beginPath();ctx.arc(p.x,p.y,p.z<0?1.1:.7,0,Math.PI*2);ctx.fill();
  }

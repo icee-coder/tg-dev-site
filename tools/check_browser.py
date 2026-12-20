@@ -43,7 +43,13 @@ async def check(endpoint):
                   const service = document.querySelector('.service-detail');
                   d.open = true;
                   service.open = true;
+                  document.getElementById('open-inquiry').click();
+                  const dialog = document.getElementById('inquiry');
+                  const dialogOpened = dialog.open;
+                  const validEmpty = document.getElementById('inquiry-form').checkValidity();
+                  dialog.close();
                   return {width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+                    dialogOpened, validEmpty,
                     cases: document.querySelectorAll('.card').length, details: d.open,
                     service: service.open, mesh: document.querySelector('#artwork').classList.contains('mesh-ready'),
                     contact: document.querySelector('[data-case]').href,
@@ -55,6 +61,7 @@ async def check(endpoint):
             assert data["scrollWidth"] <= width, "Horizontal overflow"
             assert data["cases"] == 4 and data["details"] and "?text=" in data["contact"]
             assert data["service"] and data["mesh"]
+            assert data["dialogOpened"] and not data["validEmpty"]
             if os.environ.get("SCREENSHOT_DIR"):
                 shot = await command("Page.captureScreenshot", {"format": "png"})
                 (Path(os.environ["SCREENSHOT_DIR"]) / f"viewport-{width}.png").write_bytes(base64.b64decode(shot["data"]))
