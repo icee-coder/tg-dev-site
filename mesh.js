@@ -71,27 +71,10 @@
         const [a,b]=edges[e],p=points[a],q=points[b];
         if((p.x<0&&q.x<0)||(p.x>w&&q.x>w)||(p.y<0&&q.y<0)||(p.y>h&&q.y>h))continue;
         const pulse=Math.pow(Math.max(0,Math.sin(t*.72+e*.37+scroll*.003)),18);
-        const alpha=(layer?.19:.09)+pulse*(.18+energy*.16);
+        const alpha=(layer?.13:.065)+pulse*(.075+energy*.055);
         ctx.strokeStyle=`rgba(${layer?"174,143,229":"119,105,171"},${alpha})`;
         ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
-        if(layer && pulse>.8){
-          const f=(t*.32+e*.173+scroll*.0008)%1;
-          ctx.fillStyle=`rgba(213,186,255,${pulse*.65})`;
-          ctx.beginPath();ctx.arc(p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,1.35,0,Math.PI*2);ctx.fill();
-        }
       }
-      points.forEach((p,i)=>{
-        if(p.x<0||p.y<0||p.x>w||p.y>h)return;
-        const n=nodes[i], glow=Math.pow(Math.max(0,Math.sin(t*.8+n.phase+scroll*.001)),8);
-        const r=layer?(n.bright>.88?1.65:1):.8;
-        if(layer&&glow>.65&&n.bright>.65){
-          const halo=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,9);
-          halo.addColorStop(0,`rgba(205,178,255,${glow*.5})`);halo.addColorStop(1,"rgba(158,111,255,0)");
-          ctx.fillStyle=halo;ctx.fillRect(p.x-9,p.y-9,18,18);
-        }
-        ctx.fillStyle=`rgba(208,190,244,${(layer?.42:.24)+glow*.25})`;
-        ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
-      });
     }
     art.classList.add("mesh-ready");
   }
