@@ -14,7 +14,7 @@
     ["utm_source", "utm_medium", "utm_campaign"].map((key) => [key, (query.get(key) || "").slice(0, 100)])
   );
   // A local event lets a future analytics integration subscribe without collecting message text.
-  document.querySelectorAll("[data-case], [data-contact], details, #portfolio a:not([data-case])").forEach((element) => {
+  document.querySelectorAll("[data-case], [data-contact], #portfolio details, #portfolio a:not([data-case])").forEach((element) => {
     const event = element.tagName === "DETAILS" ? "toggle" : "click";
     element.addEventListener(event, () => {
       if (event === "toggle" && !element.open) return;

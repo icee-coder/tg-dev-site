@@ -1,5 +1,6 @@
 """Local smoke test. Requires Chrome and the Python websockets package."""
 import asyncio
+import base64
 import json
 import os
 from pathlib import Path
@@ -38,18 +39,25 @@ async def check(endpoint):
             await asyncio.sleep(0.5)
             result = await command("Runtime.evaluate", {
                 "expression": """(() => {
-                  const d = document.querySelector('details');
+                  const d = document.querySelector('#portfolio details');
+                  const service = document.querySelector('.service-detail');
                   d.open = true;
+                  service.open = true;
                   return {width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
-                    cases: document.querySelectorAll('article').length, details: d.open,
+                    cases: document.querySelectorAll('.card').length, details: d.open,
+                    service: service.open, mesh: document.querySelector('#artwork').classList.contains('mesh-ready'),
                     contact: document.querySelector('[data-case]').href,
                     year: document.getElementById('year').textContent};
                 })()""", "returnByValue": True
             })
             data = result["result"]["value"]
-            print(width, data)
+            print(width, {k: v for k, v in data.items() if k != "contact"})
             assert data["scrollWidth"] <= data["width"], "Horizontal overflow"
             assert data["cases"] == 4 and data["details"] and "?text=" in data["contact"]
+            assert data["service"] and data["mesh"]
+            if os.environ.get("SCREENSHOT_DIR"):
+                shot = await command("Page.captureScreenshot", {"format": "png"})
+                (Path(os.environ["SCREENSHOT_DIR"]) / f"viewport-{width}.png").write_bytes(base64.b64decode(shot["data"]))
 
 
 def main():

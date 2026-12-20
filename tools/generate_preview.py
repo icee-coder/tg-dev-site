@@ -1,5 +1,6 @@
 """Generate the social preview image. Requires Pillow and a local TrueType font."""
 from pathlib import Path
+import math
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,22 +18,51 @@ def font(size, bold=False):
     raise RuntimeError("Install Segoe UI or DejaVu Sans to generate the preview")
 
 
-image = Image.new("RGB", (1200, 630), "#101019")
+image = Image.new("RGB", (1200, 630), "#0c0c16")
 draw = ImageDraw.Draw(image)
-for x in range(760, 1200, 32):
-    for y in range(32, 630, 32):
-        draw.ellipse((x, y, x + 3, y + 3), fill="#38304e")
-draw.rounded_rectangle((64, 56, 112, 104), 14, fill="#b89fff")
-draw.text((78, 57), "S", font=font(32, True), fill="#171025")
-draw.text((128, 62), "Сэм / TG DEV", font=font(27, True), fill="#f5f3ff")
-draw.text((64, 175), "Telegram-боты", font=font(65, True), fill="#f5f3ff")
-draw.text((64, 254), "и автоматизация", font=font(65, True), fill="#b59aff")
-draw.text((67, 375), "Python-разработка для бизнеса", font=font(30), fill="#b3b0c6")
-draw.rounded_rectangle((64, 482, 346, 548), 16, fill="#b89fff")
-draw.text((87, 492), "Смотреть работы", font=font(25, True), fill="#171025")
-draw.rounded_rectangle((790, 147, 1136, 478), 22, fill="#252139", outline="#514468", width=2)
-for i, label in enumerate(("Заказ", "Проверка", "Результат")):
-    y = 174 + i * 95
-    draw.rounded_rectangle((814, y, 1112, y + 72), 13, fill="#33294d", outline="#715c9c", width=2)
-    draw.text((833, y + 16), f"0{i + 1}  {label}", font=font(23, True), fill="#e1d5ff")
+for x in range(650, 1200, 35):
+    draw.line((x, 0, x, 630), fill="#1c172a")
+for y in range(0, 630, 35):
+    draw.line((650, y, 1200, y), fill="#1c172a")
+draw.text((64, 52), "Семён / IT-решения", font=font(27, True), fill="#b7a1ff")
+draw.text((60, 178), "IT-решения", font=font(76, True), fill="#f3f1ff")
+draw.text((60, 264), "для бизнеса", font=font(76, True), fill="#f3f1ff")
+draw.text((65, 388), "Разработка, автоматизация и AI", font=font(27), fill="#aaa9bf")
+draw.rounded_rectangle((64, 484, 339, 550), 12, fill="#b7a1ff")
+draw.text((87, 497), "Обсудить задачу", font=font(24, True), fill="#160e2a")
+
+
+def center(t):
+    r = 2.02 + .67 * math.cos(3*t)
+    return (r*math.cos(2*t), r*math.sin(2*t), .67*math.sin(3*t))
+
+
+def project(t, u):
+    c, a, b = center(t), center(t-.001), center(t+.001)
+    v = [b[i]-a[i] for i in range(3)]
+    n = [-v[1], v[0], 0]
+    length = math.sqrt(sum(x*x for x in n)) or 1
+    n = [x/length for x in n]
+    length = math.sqrt(sum(x*x for x in v)) or 1
+    v = [x/length for x in v]
+    q = [v[1]*n[2]-v[2]*n[1], v[2]*n[0]-v[0]*n[2], v[0]*n[1]-v[1]*n[0]]
+    x, y, z = [c[i]+.32*(math.cos(u)*n[i]+math.sin(u)*q[i]) for i in range(3)]
+    y, z = y*math.cos(.68)-z*math.sin(.68), y*math.sin(.68)+z*math.cos(.68)
+    x, z = x*math.cos(-.36)+z*math.sin(-.36), -x*math.sin(-.36)+z*math.cos(-.36)
+    x, y = x*math.cos(-.54)-y*math.sin(-.54), x*math.sin(-.54)+y*math.cos(-.54)
+    s = 70*8/(8-z)
+    return (930+x*s, 310+y*s), z
+
+
+edges = []
+for i in range(160):
+    for j in range(12):
+        t, u = math.tau*i/160, math.tau*j/12
+        p, z = project(t, u)
+        for t2, u2 in [(t+math.tau/160, u), (t, u+math.tau/12)]:
+            q, z2 = project(t2, u2)
+            edges.append(((z+z2)/2, p, q))
+for depth, p, q in sorted(edges, key=lambda e: e[0]):
+    k = max(0, min(1, (depth+3)/6))
+    draw.line((p, q), fill=(int(91+95*k), int(65+104*k), int(155+100*k)), width=1)
 image.save(ROOT / "preview.png", optimize=True)
