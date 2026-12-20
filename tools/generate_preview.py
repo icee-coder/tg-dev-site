@@ -24,12 +24,12 @@ for x in range(650, 1200, 35):
     draw.line((x, 0, x, 630), fill="#1c172a")
 for y in range(0, 630, 35):
     draw.line((650, y, 1200, y), fill="#1c172a")
-draw.text((64, 52), "Семён / IT-решения", font=font(27, True), fill="#b7a1ff")
-draw.text((60, 178), "IT-решения", font=font(76, True), fill="#f3f1ff")
-draw.text((60, 264), "для бизнеса", font=font(76, True), fill="#f3f1ff")
-draw.text((65, 388), "Разработка, автоматизация и AI", font=font(27), fill="#aaa9bf")
+draw.text((64, 52), "РЎРµРјС‘РЅ / IT-СЂРµС€РµРЅРёСЏ", font=font(27, True), fill="#b7a1ff")
+draw.text((60, 178), "IT-СЂРµС€РµРЅРёСЏ", font=font(76, True), fill="#f3f1ff")
+draw.text((60, 264), "РґР»СЏ Р±РёР·РЅРµСЃР°", font=font(76, True), fill="#f3f1ff")
+draw.text((65, 388), "Р Р°Р·СЂР°Р±РѕС‚РєР°, Р°РІС‚РѕРјР°С‚РёР·Р°С†РёСЏ Рё AI", font=font(27), fill="#aaa9bf")
 draw.rounded_rectangle((64, 484, 339, 550), 12, fill="#b7a1ff")
-draw.text((87, 497), "Обсудить задачу", font=font(24, True), fill="#160e2a")
+draw.text((87, 497), "РћР±СЃСѓРґРёС‚СЊ Р·Р°РґР°С‡Сѓ", font=font(24, True), fill="#160e2a")
 
 
 def center(t):
@@ -54,15 +54,13 @@ def project(t, u):
     return (930+x*s, 310+y*s), z
 
 
-edges = []
-for i in range(160):
-    for j in range(12):
-        t, u = math.tau*i/160, math.tau*j/12
-        p, z = project(t, u)
-        for t2, u2 in [(t+math.tau/160, u), (t, u+math.tau/12)]:
-            q, z2 = project(t2, u2)
-            edges.append(((z+z2)/2, p, q))
-for depth, p, q in sorted(edges, key=lambda e: e[0]):
-    k = max(0, min(1, (depth+3)/6))
-    draw.line((p, q), fill=(int(91+95*k), int(65+104*k), int(155+100*k)), width=1)
+
+import random
+random.seed(7)
+points=[(random.randint(700,1190),random.randint(10,620)) for _ in range(70)]
+for i,p in enumerate(points):
+    draw.ellipse((p[0]-1,p[1]-1,p[0]+1,p[1]+1),fill="#a697bc")
+    for q in points[i+1:]:
+        if math.dist(p,q)<90:
+            draw.line((p,q),fill="#30283c")
 image.save(ROOT / "preview.png", optimize=True)

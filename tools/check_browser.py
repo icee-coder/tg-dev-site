@@ -52,7 +52,7 @@ async def check(endpoint):
             })
             data = result["result"]["value"]
             print(width, {k: v for k, v in data.items() if k != "contact"})
-            assert data["scrollWidth"] <= data["width"], "Horizontal overflow"
+            assert data["scrollWidth"] <= width, "Horizontal overflow"
             assert data["cases"] == 4 and data["details"] and "?text=" in data["contact"]
             assert data["service"] and data["mesh"]
             if os.environ.get("SCREENSHOT_DIR"):

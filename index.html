@@ -17,15 +17,15 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="cosmos" id="artwork" aria-hidden="true"><canvas id="mesh"></canvas></div>
   <a class="skip" href="#main">К содержанию</a>
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#main" aria-label="Семён, на главную">
-        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 36 11v18L20 38 4 29V11L20 2Z M4 11l16 9 16-9 M20 20v18 M12 7l16 9v9"/></svg>
-        <span>Семён <small>IT-решения</small></span>
+<span class="brand-word">IT<span class="brand-point">.</span>решения</span>
       </a>
       <nav aria-label="Навигация">
-        <a href="#services">Услуги</a><a href="#portfolio">Работы</a>
+        <a href="#about">Обо мне</a><a href="#services">Услуги</a><a href="#portfolio">Работы</a>
         <a class="nav-contact" href="#contact">Связаться <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -35,32 +35,32 @@
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="shell hero-inner">
         <div class="hero-copy">
-          <p class="hero-label"><span></span> Независимый IT-специалист</p>
-          <h1 id="hero-title">IT-решения<br>для бизнеса</h1>
-          <p class="lead">Помогаю реализовать вашу идею или решить рабочую задачу. Проектирую, разрабатываю и запускаю цифровые продукты под ключ.</p>
+          <p class="hero-label">Разработка и внедрение под ключ</p>
+          <h1 id="hero-title">Ваши задачи.<br>Цифровые решения.</h1>
+          <p class="lead">Создаю сайты, сервисы и инструменты для бизнеса. Автоматизирую процессы, соединяю системы и внедряю AI там, где он приносит пользу.</p>
           <div class="hero-actions">
             <a class="button primary" href="#contact">Обсудить задачу <span aria-hidden="true">↗</span></a>
             <a class="button quiet" href="#services">Что могу сделать <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        <div class="artwork" id="artwork" aria-hidden="true">
-          <div class="art-glow"></div>
-          <div class="mesh-fallback"></div>
-          <canvas id="mesh"></canvas>
-          <div class="art-label art-label-top"><i></i><span>Связанные системы<small>Сервисы и данные</small></span></div>
-          <div class="art-label art-label-bottom"><b>✓</b><span>Готовое решение<small>От идеи до запуска</small></span></div>
-        </div>
+
       </div>
       <div class="shell hero-bottom"><span>Разработка</span><i></i><span>Автоматизация</span><i></i><span>AI-интеграции</span><a href="#services" aria-label="Перейти к услугам">↓</a></div>
     </section>
     <section id="services" class="section shell" aria-labelledby="services-title">
-      <div class="section-heading"><div><p class="section-kicker">Направления работы</p><h2 id="services-title">Что можно решить</h2></div><p>Формат выбираем под задачу, сроки и бюджет.</p></div>
+      <div class="section-heading"><div><p class="section-kicker">Направления работы</p><h2 id="services-title">Решения для ваших задач</h2></div><p>От отдельной доработки до запуска нового продукта.</p></div>
       <div class="service-list">
-        <article class="service"><span class="service-number">01</span><div><h3>Цифровые продукты</h3><p>Сайты, веб-сервисы, программы и Telegram-боты. От прототипа до работающей версии.</p><details class="service-detail"><summary>Пример задачи</summary><p>Запустить личный кабинет, где клиент видит свои заказы и их статус.</p></details></div><span class="service-icon" aria-hidden="true">▧</span></article>
-        <article class="service"><span class="service-number">02</span><div><h3>Автоматизация процессов</h3><p>Заказы, отчёты, файлы и публикации. Связываю сервисы и сокращаю ручную работу.</p><details class="service-detail"><summary>Пример задачи</summary><p>Передавать новые заявки с сайта в CRM и уведомлять менеджера.</p></details></div><span class="service-icon" aria-hidden="true">⇄</span></article>
-        <article class="service"><span class="service-number">03</span><div><h3>AI в рабочих задачах</h3><p>Подключаю нейросети для обработки документов, поиска по базе знаний и помощи команде.</p><details class="service-detail"><summary>Пример задачи</summary><p>Извлекать нужные поля из документов и отправлять их на проверку сотруднику.</p></details></div><span class="service-icon" aria-hidden="true">✳</span></article>
-        <article class="service"><span class="service-number">04</span><div><h3>Разовая техническая помощь</h3><p>Разбираюсь в существующем проекте, исправляю ошибки, добавляю функции и настраиваю интеграции.</p><details class="service-detail"><summary>Пример задачи</summary><p>Найти причину сбоя интеграции и восстановить передачу данных.</p></details></div><span class="service-icon" aria-hidden="true">⌁</span></article>
+<article class="service interactive-panel"><div class="service-art service-art-0 " aria-hidden="true"><span></span><span></span><span></span></div><h3>Запустить сайт или сервис</h3><p>Сайт компании, интернет-магазин, личный кабинет или первая версия вашего продукта.</p><div class="service-tags">Структура и интерфейс / Разработка / Публикация</div><details class="service-detail"><summary>Как это может работать</summary><p>Например, сервис записи, в котором клиент выбирает время, а вы получаете готовую заявку.</p></details><a class="text-link" href="https://t.me/iceecoder?text=Хочу%20обсудить%20задачу">Обсудить задачу ↗</a></article>
+<article class="service interactive-panel"><div class="service-art service-art-1 " aria-hidden="true"><span></span><span></span><span></span></div><h3>Организовать продажи</h3><p>Боты и Mini Apps для каталога, приёма заказов и общения с покупателями.</p><div class="service-tags">Каталог товаров / Оформление заказа / Уведомления</div><details class="service-detail"><summary>Как это может работать</summary><p>Например, магазин в Telegram с корзиной, заказами и панелью для администратора.</p></details><a class="text-link" href="https://t.me/iceecoder?text=Хочу%20обсудить%20задачу">Обсудить задачу ↗</a></article>
+<article class="service interactive-panel"><div class="service-art service-art-2 " aria-hidden="true"><span></span><span></span><span></span></div><h3>Убрать ручную работу</h3><p>Автоматическая обработка файлов, сбор данных, отчёты и публикации по заданным правилам.</p><div class="service-tags">Документы / Данные / Контент</div><details class="service-detail"><summary>Как это может работать</summary><p>Например, собрать ежедневный отчёт из нескольких источников без копирования в таблицу.</p></details><a class="text-link" href="https://t.me/iceecoder?text=Хочу%20обсудить%20задачу">Обсудить задачу ↗</a></article>
+<article class="service interactive-panel"><div class="service-art service-art-3 " aria-hidden="true"><span></span><span></span><span></span></div><h3>Связать ваши системы</h3><p>Обмен данными между сайтом, CRM, Telegram и внешними сервисами через API.</p><div class="service-tags">API / CRM / Внешние сервисы</div><details class="service-detail"><summary>Как это может работать</summary><p>Например, передавать заказ с сайта в CRM и отправлять менеджеру уведомление.</p></details><a class="text-link" href="https://t.me/iceecoder?text=Хочу%20обсудить%20задачу">Обсудить задачу ↗</a></article>
+<article class="service interactive-panel"><div class="service-art service-art-4 " aria-hidden="true"><span></span><span></span><span></span></div><h3>Подключить нейросети</h3><p>AI-помощники, поиск по документам и обработка информации с проверкой результата человеком.</p><div class="service-tags">База знаний / AI-инструменты / Рабочие сценарии</div><details class="service-detail"><summary>Как это может работать</summary><p>Например, помощник, который находит ответы в документах компании и показывает источник.</p></details><a class="text-link" href="https://t.me/iceecoder?text=Хочу%20обсудить%20задачу">Обсудить задачу ↗</a></article>
+<article class="service interactive-panel"><div class="service-art service-art-5 " aria-hidden="true"><span></span><span></span><span></span></div><h3>Доработать готовый проект</h3><p>Новые функции, исправление ошибок, настройка инструментов и помощь с отдельной задачей.</p><div class="service-tags">Диагностика / Доработка / Настройка</div><details class="service-detail"><summary>Как это может работать</summary><p>Например, восстановить сломанную интеграцию или добавить нужную функцию в бота.</p></details><a class="text-link" href="https://t.me/iceecoder?text=Хочу%20обсудить%20задачу">Обсудить задачу ↗</a></article>
       </div>
+    </section>
+    <section id="about" class="section shell about-section" aria-labelledby="about-title">
+      <div><p class="section-kicker">Обо мне</p><h2 id="about-title">Семён.<br>Ваш IT-специалист.</h2></div>
+      <div class="about-copy"><p>Разрабатываю цифровые продукты и помогаю бизнесу настроить работу с технологиями. Берусь за сайты, программы, ботов, интеграции и автоматизацию.</p><p>Сначала разбираюсь в задаче и предлагаю подход. Затем согласовываем объём, сроки и стоимость. Вы общаетесь напрямую со мной на всех этапах работы.</p><a class="text-link" href="#portfolio">Посмотреть мои работы ↗</a></div>
     </section>
     <section id="portfolio" class="section shell" aria-labelledby="portfolio-title">
       <div class="section-heading"><div><p class="section-kicker">Портфолио</p><h2 id="portfolio-title">Примеры работ</h2></div><p>Задачи и сценарии из моих проектов.</p></div>
