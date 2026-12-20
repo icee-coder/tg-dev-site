@@ -405,6 +405,23 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
  .contact-space, .contact-scene { display:none; }
  .contact-panel { display:flex; }
 }
+@media(max-width:760px) {
+ .contact-panel {
+  display:grid;
+  grid-template-columns:minmax(42px,1fr) auto;
+  gap:12px;
+  align-items:end;
+  padding:21px;
+ }
+ .contact-panel > div:first-child { grid-column:1 / -1; }
+ .contact-panel .contact-space { display:block; min-height:74px; }
+ .contact-panel .contact-scene { display:block; }
+ .contact-panel .contact-actions {
+  padding-top:96px;
+  align-items:flex-start;
+  justify-self:end;
+ }
+}
 @media(max-width:370px) {
  .header-inner {
   display:grid;
