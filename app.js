@@ -1,7 +1,5 @@
 (() => {
   "use strict";
-  const pet = document.querySelector(".pet-hero");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const dialog = document.getElementById("inquiry");
   const form = document.getElementById("inquiry-form");
   const openInquiry = document.getElementById("open-inquiry");
@@ -30,15 +28,6 @@
     link.className = "text-link";
     status.append("Сообщение готово. Отправьте его в Telegram. ", link);
     link.click();
-  });
-  pet?.addEventListener("click", () => {
-    if (reducedMotion.matches) return;
-    pet.classList.remove("pet-happy");
-    void pet.offsetWidth;
-    pet.classList.add("pet-happy");
-  });
-  pet?.addEventListener("animationend", (event) => {
-    if (event.animationName === "pet-hop") pet.classList.remove("pet-happy");
   });
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
