@@ -4,19 +4,17 @@
   const panel = document.querySelector(".contact-panel");
   const scene = panel?.querySelector(".contact-scene");
   const space = panel?.querySelector(".contact-space");
-  const pet = scene?.querySelector("canvas");
+  const pet = scene?.querySelector(".contact-pet");
   const actions = panel?.querySelector(".contact-actions");
   if (!scene || !space || !pet || !actions) return;
-  const ctx = pet.getContext("2d");
-  if (!ctx) return;
   const compact = matchMedia("(max-width: 760px)");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const image = new Image();
   let visible = false, ready = false, animations = [], resizeTimer = 0;
   function reset() {
     animations.forEach(animation => animation.cancel());
     animations = [];
     scene.classList.remove("is-visible");
+    pet.style.transform = "";
   }
   function play() {
     reset();
@@ -60,14 +58,9 @@
       { transform: "translateY(0) rotate(0)" }
     ], { duration: 480, delay: 760, easing: "ease-in-out" }));
   }
-  image.onload = () => {
-    ctx.clearRect(0, 0, pet.width, pet.height);
-    ctx.save(); ctx.scale(pet.width / 1000, pet.height / 899);
-    ctx.drawImage(image, 0, 0, 1000, 899);
-    window.MascotHover?.draw(ctx, 0);
-    ctx.restore(); ready = true; play();
-  };
-  image.src = document.querySelector(".pet-hero img").src;
+  const imageReady = () => { ready = pet.naturalWidth > 0; if (ready) play(); };
+  pet.addEventListener("load", imageReady);
+  if (pet.complete) imageReady();
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       const next = entry.isIntersecting && entry.intersectionRatio >= .65;
