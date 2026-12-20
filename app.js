@@ -44,7 +44,7 @@
     const event = element.tagName === "DETAILS" ? "toggle" : "click";
     element.addEventListener(event, () => {
       if (event === "toggle" && !element.open) return;
-      const card = element.closest("article");
+      const card = element.closest("article, #portfolio li");
       window.dispatchEvent(new CustomEvent("portfolio:interaction", {
         detail: { action: event === "toggle" ? "open_case" : "click", caseId: card?.id || null, placement: element.dataset.contact || null, attribution }
       }));

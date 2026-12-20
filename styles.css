@@ -457,3 +457,29 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
  .hero-bottom a { display:none; }
  .hero-bottom { justify-content:space-between; gap:5px; font-size:10px; }
 }
+
+.project-list {
+ list-style:none;
+ padding:0;
+ margin:0;
+ border-top:1px solid var(--line);
+}
+.project-list li { border-bottom:1px solid var(--line); }
+.project-list a {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px;
+ align-items:center;
+ gap:16px;
+ padding:19px 12px;
+ transition:background .2s, color .2s;
+}
+.project-list a:hover, .project-list a:focus-visible { background:#b9a6ec0d; color:var(--violet); }
+.project-list a::after { content:"↗"; color:var(--violet); text-align:right; }
+.project-name { font-family:"JetBrains Mono",Consolas,monospace; font-size:clamp(18px,2vw,25px); letter-spacing:-.04em; }
+.project-type { color:var(--muted); font-size:15px; }
+@media(max-width:650px) {
+ .project-list a { grid-template-columns:minmax(0,1fr) 20px; gap:4px 10px; padding:14px 4px; }
+ .project-name { grid-column:1; grid-row:1; }
+ .project-type { grid-column:1; grid-row:2; font-size:13px; }
+ .project-list a::after { grid-column:2; grid-row:1 / 3; }
+}
