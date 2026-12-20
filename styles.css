@@ -408,19 +408,34 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
 @media(max-width:760px) {
  .contact-panel {
   display:grid;
-  grid-template-columns:minmax(42px,1fr) auto;
-  gap:12px;
-  align-items:end;
-  padding:21px;
+  grid-template-columns:auto minmax(40px,1fr);
+  gap:14px 8px;
+  align-items:center;
+  padding:20px;
  }
  .contact-panel > div:first-child { grid-column:1 / -1; }
- .contact-panel .contact-space { display:block; min-height:74px; }
+ .contact-panel .contact-space { display:block; min-height:64px; grid-column:2; grid-row:2; }
  .contact-panel .contact-scene { display:block; }
  .contact-panel .contact-actions {
-  padding-top:96px;
+  grid-column:1;
+  grid-row:2;
+  padding-top:0;
   align-items:flex-start;
-  justify-self:end;
+  justify-self:start;
  }
+ .cosmos::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+   radial-gradient(ellipse at 92% 18%,#6534a540,transparent 52%),
+   radial-gradient(ellipse at 2% 72%,#40227a38,transparent 54%),
+   radial-gradient(ellipse at 82% 95%,#7240a52e,transparent 48%);
+ }
+ .cosmos::after {
+  background:linear-gradient(180deg,#03030518,#03030535);
+ }
+ #mesh { opacity:.9; }
 }
 @media(max-width:370px) {
  .header-inner {

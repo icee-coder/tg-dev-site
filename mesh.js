@@ -58,7 +58,8 @@
     ctx.clearRect(0,0,w,h);
     for(let layer=0;layer<layers.length;layer++){
       const {nodes,edges}=layers[layer];
-      const turn=Math.sin(scroll*.0014+t*.035)*.16, c=Math.cos(turn),s=Math.sin(turn);
+      const narrow=w<761;
+      const turn=Math.sin(scroll*.0014+t*.035)*(narrow?.23:.16), c=Math.cos(turn),s=Math.sin(turn);
       const points=nodes.map(n=>{
         const x=n.x-w/2,y=n.y-h/2;
         const z=n.z+Math.sin(x*.006+y*.004+scroll*.002+t*.2)*.16;
@@ -71,7 +72,7 @@
         const [a,b]=edges[e],p=points[a],q=points[b];
         if((p.x<0&&q.x<0)||(p.x>w&&q.x>w)||(p.y<0&&q.y<0)||(p.y>h&&q.y>h))continue;
         const pulse=Math.pow(Math.max(0,Math.sin(t*.72+e*.37+scroll*.003)),18);
-        const alpha=(layer?.13:.065)+pulse*(.075+energy*.055);
+        const alpha=(layer?(narrow?.24:.13):(narrow?.11:.065))+pulse*(.075+energy*.055);
         ctx.strokeStyle=`rgba(${layer?"174,143,229":"119,105,171"},${alpha})`;
         ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
       }
