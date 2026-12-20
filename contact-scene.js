@@ -28,9 +28,9 @@
     const restX = s.left - p.left + (s.width - size) / 2;
     const restY = s.top - p.top + (s.height - size * .899) / 2;
     const hitX = compact.matches
-      ? b.right - p.left - size * .65
+      ? b.right - p.left - 5
       : b.left - p.left + b.width / 2 - size / 2;
-    const hitY = b.top - p.top - size * (compact.matches ? .35 : .87);
+    const hitY = b.top - p.top - size * (compact.matches ? .16 : .87);
     const startY = compact.matches
       ? Math.max(panel.firstElementChild.getBoundingClientRect().bottom - p.top + 4, hitY - size * .95)
       : -size - 12;
