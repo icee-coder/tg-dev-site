@@ -68,7 +68,7 @@ async def check(endpoint):
                     fontReady: [...document.fonts].some(f => f.status === 'loaded'
                       && getComputedStyle(document.body).fontFamily.includes(f.family.replace(/['"]/g,''))),
                     contact: document.querySelector('[data-case]').href,
-                    year: document.getElementById('year').textContent};
+                    footerClean: !document.querySelector('.footer #year')};
                 })()""", "returnByValue": True
             })
             data = result["result"]["value"]
@@ -86,6 +86,7 @@ async def check(endpoint):
             assert data["service"] and data["mesh"]
             assert data["mascotReady"], "Mascot animation did not start"
             assert data["fontReady"], "Site font did not load"
+            assert data["footerClean"], "Footer signature remains"
             assert data["dialogOpened"] and not data["validEmpty"]
             if not mobile:
                 async def fingerprint():
@@ -119,6 +120,35 @@ async def check(endpoint):
                 await command("Runtime.evaluate", {
                     "expression": "window.scrollTo({top:0,behavior:'instant'})"
                 })
+                async def scene_state():
+                    state = await command("Runtime.evaluate", {
+                        "expression": """(() => {
+                          const s=document.querySelector('.contact-scene');
+                          return {visible:s.classList.contains('is-visible'),pulling:s.classList.contains('is-pulling'),
+                            time:s.querySelector('canvas').getAnimations()[0]?.currentTime || 0};
+                        })()""", "returnByValue": True
+                    })
+                    return state["result"]["value"]
+                await command("Runtime.evaluate", {
+                    "expression": "document.querySelector('.contact-panel').scrollIntoView({block:'center',behavior:'instant'})"
+                })
+                await asyncio.sleep(.4)
+                assert (await scene_state())["visible"], "Contact scene did not start"
+                await asyncio.sleep(2.1)
+                assert (await scene_state())["pulling"], "Contact actions were not reached"
+                if os.environ.get("SCREENSHOT_DIR"):
+                    shot = await command("Page.captureScreenshot", {"format": "png"})
+                    (Path(os.environ["SCREENSHOT_DIR"]) / "contact-scene.png").write_bytes(base64.b64decode(shot["data"]))
+                await command("Runtime.evaluate", {"expression": "window.scrollTo({top:0,behavior:'instant'})"})
+                await asyncio.sleep(.35)
+                assert not (await scene_state())["visible"], "Contact scene did not reset"
+                await command("Runtime.evaluate", {
+                    "expression": "document.querySelector('.contact-panel').scrollIntoView({block:'center',behavior:'instant'})"
+                })
+                await asyncio.sleep(.4)
+                replay = await scene_state()
+                assert replay["visible"] and replay["time"] < 1500, "Contact scene did not replay"
+                await command("Runtime.evaluate", {"expression": "window.scrollTo({top:0,behavior:'instant'})"})
             if os.environ.get("SCREENSHOT_DIR"):
                 shot = await command("Page.captureScreenshot", {"format": "png"})
                 (Path(os.environ["SCREENSHOT_DIR"]) / f"viewport-{width}.png").write_bytes(base64.b64decode(shot["data"]))
@@ -127,7 +157,7 @@ async def check(endpoint):
         })
         await asyncio.sleep(1)
         reduced = await command("Runtime.evaluate", {
-            "expression": "({matches:matchMedia('(prefers-reduced-motion: reduce)').matches, hidden:getComputedStyle(document.querySelector('.pet-hero canvas')).display === 'none', staticVisible:getComputedStyle(document.querySelector('.pet-hero img')).opacity === '1'})",
+            "expression": "({matches:matchMedia('(prefers-reduced-motion: reduce)').matches, still:document.querySelector('.pet-hero').dataset.motion === 'still', noFrames:document.querySelector('.pet-hero canvas').getAnimations().length === 0})",
             "returnByValue": True
         })
         print("Reduced motion:", reduced["result"]["value"])

@@ -29,9 +29,6 @@
     status.append("Сообщение готово. Отправьте его в Telegram. ", link);
     link.click();
   });
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
-
   document.querySelectorAll("[data-case]").forEach((link) => {
     const name = link.dataset.case;
     const draft = `Здравствуйте! Хочу обсудить задачу по примеру «${name}». `;

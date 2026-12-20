@@ -14,7 +14,7 @@
     asset.onerror = reject;
     asset.src = src;
   });
-  let assets, loading = false, frameRequest = 0, visible = true, lastFrame = "";
+  let assets, baseReady = false, loading = false, frameRequest = 0, visible = true, lastFrame = "";
   const eye = { x:293, y:320, w:292, h:150 };
   const hand = { x:228, y:489, w:380, h:154 };
 
@@ -22,6 +22,11 @@
     ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
     ctx.drawImage(atlas, col*rect.w, row*rect.h, rect.w, rect.h,
       rect.x, rect.y, rect.w, rect.h);
+  }
+  function drawBase(time) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    window.MascotHover?.draw(ctx,time);
   }
   function render(time) {
     frameRequest = 0;
@@ -39,6 +44,7 @@
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       patch(assets.eyes, eye, gaze, blink);
       patch(assets.hand, hand, typing % 8, Math.floor(typing / 8));
+      window.MascotHover?.draw(ctx,time);
       lastFrame = key;
     }
     frameRequest = requestAnimationFrame(render);
@@ -46,16 +52,22 @@
   function sync() {
     cancelAnimationFrame(frameRequest);
     frameRequest = 0;
-    if (!assets || motion.matches) {
+    if (!baseReady) {
       hero.classList.remove("is-animated");
       canvas.hidden = true;
+      return;
+    }
+    canvas.hidden = false;
+    hero.classList.add("is-animated");
+    if (!assets || motion.matches) {
+      hero.dataset.motion = "still";
+      drawBase(0);
       lastFrame = "";
       if (!motion.matches && !assets && !loading) initialize();
       return;
     }
+    hero.dataset.motion = "animated";
     if (!visible || document.hidden) return;
-    canvas.hidden = false;
-    hero.classList.add("is-animated");
     frameRequest = requestAnimationFrame(render);
   }
   if ("IntersectionObserver" in window) {
@@ -79,5 +91,6 @@
       // The original image remains visible if an animation asset cannot load.
     });
   }
+  image.decode().then(() => { baseReady = true; sync(); }).catch(() => {});
   sync();
 })();
