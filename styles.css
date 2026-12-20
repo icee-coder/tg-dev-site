@@ -273,3 +273,14 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
  .about-copy { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) { .pet-hero img,.pet-hero.pet-happy img { animation:none; } }
+
+.telegram-link { display:inline-flex; align-items:center; gap:7px; }
+.telegram-link svg { width:19px; height:19px; color:#58b9ed; flex:none; }
+.pet-body { display:block; position:relative; animation:pet-drift 6s ease-in-out infinite; }
+.pet-hero .pet-body img { animation:none; }
+.pet-body .pet-finger { position:absolute; inset:0; pointer-events:none; filter:none; clip-path:polygon(23% 69%,27% 64%,32% 62%,38% 65%,43% 69%,43% 72%,39% 74%,34% 70%,29% 73%); transform-origin:28% 69%; animation:phone-tap 2.8s ease-in-out infinite; }
+.pet-hero.pet-happy .pet-body { animation:pet-hop .65s ease-in-out; }
+@keyframes phone-tap { 0%,48%,100% { transform:translateY(0) rotate(0); } 54%,68% { transform:translateY(1px) rotate(2deg); } 61%,76% { transform:translateY(-2px) rotate(-2deg); } 84% { transform:translateY(0) rotate(0); } }
+@media(prefers-reduced-motion:reduce) {
+ .pet-body,.pet-body .pet-finger,.pet-hero.pet-happy .pet-body { animation:none; }
+}
