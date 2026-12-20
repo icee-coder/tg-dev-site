@@ -52,6 +52,9 @@ async def check(endpoint):
                     dialogOpened, validEmpty,
                     cases: document.querySelectorAll('.card').length, details: d.open,
                     service: service.open, mesh: document.querySelector('#artwork').classList.contains('mesh-ready'),
+                    mascotReady: document.querySelector('.pet-hero').classList.contains('is-animated')
+                      && !document.querySelector('.pet-hero canvas').hidden
+                      && document.querySelector('.pet-hero img').naturalWidth > 0,
                     contact: document.querySelector('[data-case]').href,
                     year: document.getElementById('year').textContent};
                 })()""", "returnByValue": True
@@ -61,16 +64,49 @@ async def check(endpoint):
             assert data["scrollWidth"] <= width, "Horizontal overflow"
             assert data["cases"] == 4 and data["details"] and "?text=" in data["contact"]
             assert data["service"] and data["mesh"]
+            assert data["mascotReady"], "Mascot animation did not start"
             assert data["dialogOpened"] and not data["validEmpty"]
+            if not mobile:
+                async def fingerprint():
+                    result = await command("Runtime.evaluate", {
+                        "expression": """(() => {
+                          const ctx = document.querySelector('.pet-hero canvas').getContext('2d');
+                          const hash = (x,y,w,h) => {
+                            const p = ctx.getImageData(x,y,w,h).data;
+                            let n = 0;
+                            for (let i=0; i<p.length; i+=13) n = (n + p[i]*(i+1)) >>> 0;
+                            return n;
+                          };
+                          return [hash(302,491,152,137),hash(295,333,298,124)];
+                        })()""", "returnByValue": True
+                    })
+                    return result["result"]["value"]
+                samples = []
+                for _ in range(12):
+                    samples.append(await fingerprint())
+                    await asyncio.sleep(0.12)
+                assert len({s[0] for s in samples}) > 1, "Typing hand is static"
+                assert len({s[1] for s in samples}) > 1, "Eyes are static"
             if os.environ.get("SCREENSHOT_DIR"):
                 shot = await command("Page.captureScreenshot", {"format": "png"})
                 (Path(os.environ["SCREENSHOT_DIR"]) / f"viewport-{width}.png").write_bytes(base64.b64decode(shot["data"]))
+        await command("Emulation.setEmulatedMedia", {
+            "features": [{"name": "prefers-reduced-motion", "value": "reduce"}]
+        })
+        await asyncio.sleep(1)
+        reduced = await command("Runtime.evaluate", {
+            "expression": "({matches:matchMedia('(prefers-reduced-motion: reduce)').matches, hidden:getComputedStyle(document.querySelector('.pet-hero canvas')).display === 'none', staticVisible:getComputedStyle(document.querySelector('.pet-hero img')).opacity === '1'})",
+            "returnByValue": True
+        })
+        print("Reduced motion:", reduced["result"]["value"])
+        assert all(reduced["result"]["value"].values()), "Reduced motion must show the static mascot"
 
 
 def main():
     with tempfile.TemporaryDirectory(prefix="tgdev-check-") as profile:
         process = subprocess.Popen([
             str(CHROME), "--headless=new", "--disable-gpu", "--no-first-run",
+            "--allow-file-access-from-files",
             "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"
         ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
