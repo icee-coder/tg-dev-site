@@ -314,7 +314,8 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
 }
 .contact-space { min-height:84px; }
 .contact-panel > .contact-space { z-index:auto; }
-.contact-scene { overflow:hidden; }
+.contact-scene { overflow:visible; }
+.contact-actions .button { transform-origin:50% 20%; }
 .contact-actions { justify-self:end; }
 
 /* On narrow screens the heading and mascot share a row. */

@@ -24,25 +24,36 @@
     const p = panel.getBoundingClientRect(), s = space.getBoundingClientRect();
     const size = Math.min(80, s.width - 6);
     if (size < 45) return;
-    const x = s.left - p.left + (s.width - size) / 2;
-    const y = s.top - p.top + (s.height - size * .899) / 2;
-    const pose = (dy, angle = 0) => `translate3d(${x}px,${y + dy}px,0) rotate(${angle}deg)`;
+    const button = actions.querySelector("button");
+    if (!button) return;
+    const b = button.getBoundingClientRect();
+    const restX = s.left - p.left + (s.width - size) / 2;
+    const restY = s.top - p.top + (s.height - size * .899) / 2;
+    const hitX = b.left - p.left + b.width / 2 - size / 2;
+    const hitY = b.top - p.top - size * .82;
+    const pose = (x, y, angle = 0, squash = 1) =>
+      `translate3d(${x}px,${y}px,0) rotate(${angle}deg) scale(1,${squash})`;
     scene.style.setProperty("--scene-pet-size", size + "px");
     scene.classList.add("is-visible");
-    pet.style.transform = pose(0);
+    pet.style.transform = pose(restX, restY);
     if (motion.matches || !pet.animate) return;
+    // The fall accelerates, then the impact sends the pet back to its space.
     animations.push(pet.animate([
-      { transform: pose(-y-size, -12), opacity: 0 },
-      { transform: pose(-y-size*.8, -8), opacity: 1, offset: .12 },
-      { transform: pose(0, 4), offset: .48 },
-      { transform: pose(-5, -3), offset: .60 },
-      { transform: pose(0), offset: .72 },
-      { transform: pose(0, 7), offset: .86 },
-      { transform: pose(0) }
-    ], { duration: 1400, easing: "ease-in-out", fill: "forwards" }));
-    animations.push(actions.animate([
-      { opacity: 1 }, { opacity: .8, offset: .5 }, { opacity: 1 }
-    ], { duration: 450, delay: 1050, easing: "ease-in-out" }));
+      { transform: pose(hitX-8, -size-12, -9), opacity: 0 },
+      { transform: pose(hitX-6, -size*.65, -5), opacity: 1, offset: .12, easing: "ease-in" },
+      { transform: pose(hitX, hitY, 2), offset: .40 },
+      { transform: pose(hitX, hitY+3, 5, .92), offset: .44 },
+      { transform: pose(hitX-size*.35, hitY-size*.32, -20), offset: .59, easing: "ease-out" },
+      { transform: pose(restX, restY-5, -12), offset: .82 },
+      { transform: pose(restX, restY+2, 4), offset: .92 },
+      { transform: pose(restX, restY) }
+    ], { duration: 1900, easing: "linear", fill: "forwards" }));
+    animations.push(button.animate([
+      { transform: "translateY(0) rotate(0)" },
+      { transform: "translateY(4px) rotate(3deg)", offset: .28 },
+      { transform: "translateY(-2px) rotate(-1.5deg)", offset: .65 },
+      { transform: "translateY(0) rotate(0)" }
+    ], { duration: 480, delay: 760, easing: "ease-in-out" }));
   }
   image.onload = () => {
     ctx.clearRect(0, 0, pet.width, pet.height);
