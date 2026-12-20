@@ -1,0 +1,32 @@
+.hotel{background:#e8e9df;color:#253b33;font-family:Arial,sans-serif}
+.hotel header{padding:16px 5%}
+.hotel .book{display:inline-block;padding:13px 20px;text-decoration:none}
+.travelHero{position:relative;min-height:520px;overflow:hidden;background:#384a43}
+.travelHero>img{width:100%;height:clamp(480px,58vw,760px);object-fit:cover;object-position:center 55%}
+.travelHero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,33,27,.73),rgba(18,33,27,.13) 70%);pointer-events:none}
+.travelOverlay{position:absolute;z-index:1;left:6%;top:15%;color:white;max-width:550px}
+.travelOverlay h1,.hotel h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.055em}
+.travelOverlay h1{font-size:clamp(50px,7vw,110px);line-height:.94;margin:16px 0}
+.travelOverlay p{max-width:390px}
+.travelOverlay .book{display:inline-block;margin-top:22px;background:#e8e9df;color:#253b33}
+.photoCredit{position:absolute;right:15px;bottom:12px;z-index:1;color:#fff;text-decoration:underline;font-size:11px}
+.roomGrid,.activityGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.roomCard{background:#f4f3e9;border:1px solid #c3ccbd}
+.roomPhoto img{width:100%;aspect-ratio:1.45;object-fit:cover}
+.roomBody .muted{margin-top:8px}
+.seasonSection{background:#c9d5c7}
+.seasonBtns{margin:20px 0;flex-wrap:wrap}
+.seasonBtns .active{background:#29483b;color:white}
+.activityGrid article{border-top:1px solid #748b78;padding:15px 0}
+.activityGrid h3{font:26px Georgia,serif;margin-bottom:8px}
+.bookingPanel,.location{display:grid;grid-template-columns:1fr 1fr;gap:8%}
+.bookingPanel{background:#293f34;color:#f4f3e9}
+#planForm{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:end}
+#planForm label{display:grid;gap:7px}
+#planForm input,#planForm select{padding:12px;background:#f4f3e9;color:#253b33;border:1px solid #89998b;min-width:0;width:100%}
+#planForm .book{background:#e8e9df;color:#253b33}
+#planResult,#planForm>a{grid-column:1/-1}
+#planForm>a,.location a{text-decoration:underline}
+.mapGraphic{min-height:220px;background:repeating-linear-gradient(35deg,#c8d4c2 0 16px,#d2ddce 16px 32px);display:flex;align-items:center;justify-content:center;gap:12px;color:#294236}
+.mapGraphic i{width:65px;border-top:2px dashed #49624e}
+@media(max-width:750px){.roomGrid,.activityGrid,.bookingPanel,.location{grid-template-columns:1fr}.travelHero>img{height:490px}.travelOverlay{top:12%;left:5%;right:5%}}

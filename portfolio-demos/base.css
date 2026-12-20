@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0}
+button,input,select{font:inherit}
+button,a{cursor:pointer}
+button{color:inherit;background:transparent;border:1px solid currentColor;padding:10px 15px}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c67536;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:18px 5%;position:relative;z-index:2}
+header a,footer a{text-decoration:none}
+header nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,34px);font-size:15px}
+header nav a:hover,footer a:hover{text-decoration:underline}
+.brand{font-weight:bold;line-height:1;letter-spacing:-.05em}
+.primary{text-decoration:none}
+.brand span{display:block;font:10px Arial,sans-serif;letter-spacing:.13em;margin-top:6px}
+.block{padding:clamp(38px,6vw,95px) 5%}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px}
+.heading>p,.block>p{max-width:470px}
+h1,h2,h3,p{margin:0}
+p{line-height:1.55}
+.block h2{font-size:clamp(35px,4.7vw,72px);line-height:1.03;letter-spacing:-.06em}
+.kicker{font:600 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;line-height:1.4;margin-bottom:8px}
+.muted{font:14px/1.5 Arial,sans-serif;opacity:.76;margin:10px 0}
+label{font:600 14px/1.4 Arial,sans-serif;display:grid;gap:6px}
+input:not([type=range]),select{border:1px solid #a6a99d;padding:11px 13px;background:#fff;color:#252b27;border-radius:0;min-width:0}
+.shopFilters label,.museumFilters label,.roomFilter label{min-width:165px}
+.shopFilters label:first-child,.museumFilters label:first-child{flex:1}
+.faq{margin-top:22px}
+.faq details{border-top:1px solid #a3a99b;padding:15px 0}
+.faq summary{cursor:pointer;font-weight:bold}
+.faq details p{margin:10px 0 0;max-width:740px}
+.editorGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}
+.editorGrid article{border-top:2px solid currentColor;padding:16px 0}
+.editorGrid h3{font-size:clamp(22px,2.4vw,36px);letter-spacing:-.04em;margin:8px 0}
+.editorGrid summary{cursor:pointer;margin-top:10px}
+.editorGrid details p,.editorGrid details button{margin-top:10px}
+footer{padding:28px 5%;border-top:1px solid #a8ad9e;font:14px/1.6 Arial,sans-serif}
+footer p{margin:5px 0 10px}
+dialog{border:0;padding:clamp(20px,4vw,38px);max-width:min(92vw,760px);max-height:88vh;overflow:auto;background:#f8f6ed;color:#263029;box-shadow:0 16px 70px #0004}
+dialog::backdrop{background:#17251eb3}
+dialog .close{display:block;margin:0 0 16px auto;font:14px Arial,sans-serif}
+dialog h2{font-size:clamp(28px,4vw,48px);line-height:1.1;margin:8px 0}
+dialog p{margin:10px 0}
+.detailLayout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.detailLayout img{width:100%;object-fit:contain}
+.detailArt{width:100%;max-height:380px;object-fit:contain}
+.artZoom{overflow:auto;max-height:52vh}
+.artZoom.zoomed img{width:160%;max-width:none;max-height:none}
+.cartLine{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid #b5bbae}
+.cartLine small{display:block;margin-top:5px}
+.cartLine div{display:flex;align-items:center;gap:8px}
+.cartLine button{padding:7px 12px}
+.cardActions a{font:14px Arial,sans-serif;text-decoration:underline}
+@media(max-width:700px){header{flex-wrap:wrap;gap:12px}header nav{order:3;width:100%;overflow:auto;white-space:nowrap;padding-bottom:4px}.heading{display:block}.heading>p{margin-top:10px}.detailLayout,.editorGrid{grid-template-columns:1fr}.shopFilters label,.museumFilters label,.roomFilter label{min-width:0;flex:1 1 140px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
