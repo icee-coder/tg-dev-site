@@ -35,8 +35,18 @@ async def check(endpoint):
             await command("Emulation.setDeviceMetricsOverride", {
                 "width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile
             })
-            await command("Page.navigate", {"url": (ROOT / "index.html").as_uri()})
+            await command("Page.navigate", {"url": os.environ.get("SITE_URL", (ROOT / "index.html").as_uri())})
             await asyncio.sleep(0.5)
+            await command("Runtime.evaluate", {
+                "expression": """Promise.all([document.fonts.ready, new Promise(resolve => {
+                  let tries=0;
+                  const timer=setInterval(() => {
+                    if (document.querySelector('.pet-hero')?.classList.contains('is-animated') || ++tries>100) {
+                      clearInterval(timer); resolve();
+                    }
+                  }, 50);
+                })]).then(() => true)""", "awaitPromise": True
+            })
             result = await command("Runtime.evaluate", {
                 "expression": """(() => {
                   const d = document.querySelector('#portfolio details');
@@ -55,16 +65,27 @@ async def check(endpoint):
                     mascotReady: document.querySelector('.pet-hero').classList.contains('is-animated')
                       && !document.querySelector('.pet-hero canvas').hidden
                       && document.querySelector('.pet-hero img').naturalWidth > 0,
+                    fontReady: [...document.fonts].some(f => f.status === 'loaded'
+                      && getComputedStyle(document.body).fontFamily.includes(f.family.replace(/['"]/g,''))),
                     contact: document.querySelector('[data-case]').href,
                     year: document.getElementById('year').textContent};
                 })()""", "returnByValue": True
             })
             data = result["result"]["value"]
             print(width, {k: v for k, v in data.items() if k != "contact"})
+            if data["scrollWidth"] > width:
+                overflow = await command("Runtime.evaluate", {
+                    "expression": ("""[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:e.className,
+                      right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)}))
+                      .filter(r=>r.right>WIDTH+1||r.left < -1).slice(0,20)""").replace("WIDTH", str(width)),
+                    "returnByValue": True
+                })
+                print("Overflow:", overflow["result"]["value"])
             assert data["scrollWidth"] <= width, "Horizontal overflow"
             assert data["cases"] == 4 and data["details"] and "?text=" in data["contact"]
             assert data["service"] and data["mesh"]
             assert data["mascotReady"], "Mascot animation did not start"
+            assert data["fontReady"], "Site font did not load"
             assert data["dialogOpened"] and not data["validEmpty"]
             if not mobile:
                 async def fingerprint():
@@ -77,7 +98,7 @@ async def check(endpoint):
                             for (let i=0; i<p.length; i+=13) n = (n + p[i]*(i+1)) >>> 0;
                             return n;
                           };
-                          return [hash(302,491,152,137),hash(295,333,298,124)];
+                          return [hash(228,489,380,154),hash(293,320,292,150)];
                         })()""", "returnByValue": True
                     })
                     return result["result"]["value"]
@@ -87,6 +108,17 @@ async def check(endpoint):
                     await asyncio.sleep(0.12)
                 assert len({s[0] for s in samples}) > 1, "Typing hand is static"
                 assert len({s[1] for s in samples}) > 1, "Eyes are static"
+                await command("Runtime.evaluate", {
+                    "expression": "window.scrollTo({top:900,behavior:'instant'})"
+                })
+                await asyncio.sleep(0.25)
+                position = await command("Runtime.evaluate", {
+                    "expression": "scrollY", "returnByValue": True
+                })
+                assert position["result"]["value"] > 0, "Page did not scroll"
+                await command("Runtime.evaluate", {
+                    "expression": "window.scrollTo({top:0,behavior:'instant'})"
+                })
             if os.environ.get("SCREENSHOT_DIR"):
                 shot = await command("Page.captureScreenshot", {"format": "png"})
                 (Path(os.environ["SCREENSHOT_DIR"]) / f"viewport-{width}.png").write_bytes(base64.b64decode(shot["data"]))

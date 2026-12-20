@@ -15,8 +15,8 @@
     asset.src = src;
   });
   let assets, loading = false, frameRequest = 0, visible = true, lastFrame = "";
-  const eye = { x:295, y:333, w:298, h:124 };
-  const hand = { x:302, y:491, w:152, h:137 };
+  const eye = { x:293, y:320, w:292, h:150 };
+  const hand = { x:228, y:489, w:380, h:154 };
 
   function patch(atlas, rect, col, row) {
     ctx.clearRect(rect.x, rect.y, rect.w, rect.h);

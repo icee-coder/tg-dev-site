@@ -1,0 +1,46 @@
+/* Terminal typography, with the site's violet palette. */
+h1,h2,.service h3,.card h3 { font-family:"JetBrains Mono",Consolas,monospace; font-weight:500; }
+.hero h1 { font-size:clamp(32px,4.05vw,64px); line-height:1.12; letter-spacing:-.075em; }
+h2,.about-identity h2,.contact-panel h2 { font-size:clamp(25px,2.8vw,44px); line-height:1.2; letter-spacing:-.07em; }
+.matrix-line { display:inline-block; position:relative; color:#d5baff; }
+.matrix-line i { position:absolute; inset:0; font:inherit; letter-spacing:inherit; color:#d4a9ff;
+  pointer-events:none; opacity:0; clip-path:inset(42% 0 47% 0); }
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+ .matrix-line {
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,#13091b55 3px 4px),
+   linear-gradient(180deg,#f3e7ff 0%,#d5baff 36%,#a77af0 72%,#e0c8ff 100%);
+  background-size:100% 4px,100% 100%;
+  background-clip:text; -webkit-background-clip:text; color:transparent;
+ }
+}
+.hero-label,.section-kicker,.hero-bottom,.service-tags,.tag {
+ font-family:"JetBrains Mono",Consolas,monospace; letter-spacing:.025em;
+}
+.hero-label { color:#bda4e8; }
+.service h3,.card h3 { letter-spacing:-.04em; font-weight:500; }
+.service h3 { font-size:clamp(19px,1.65vw,24px); }
+.terminal-card-text { position:relative; }
+.terminal-card-text i { position:absolute; inset:0; font:inherit; letter-spacing:inherit; color:#d4a9ff;
+ pointer-events:none; opacity:0; clip-path:inset(42% 0 47% 0); }
+@media(prefers-reduced-motion:no-preference) {
+ .matrix-line i { animation:terminal-shift 7s steps(1,end) infinite; }
+ .matrix-line:nth-of-type(2) i { animation-delay:2.4s; }
+ .service:hover .terminal-card-text i,.card:hover .terminal-card-text i { animation:card-shift .45s steps(2,end) 1; }
+}
+@keyframes terminal-shift {
+ 0%,92%,96%,100% { opacity:0; transform:translateX(0); }
+ 93%,95% { opacity:.65; transform:translateX(2px); }
+ 94% { opacity:.35; transform:translateX(-2px); }
+}
+@keyframes card-shift {
+ 0%,100% { opacity:0; transform:translateX(0); }
+ 35% { opacity:.65; transform:translateX(2px); }
+ 65% { opacity:.4; transform:translateX(-2px); }
+}
+.telegram-link svg { color:#bda4ff; }
+@media(max-width:850px) { .hero h1 { font-size:clamp(26px,4.1vw,43px); } }
+@media(max-width:650px) {
+ .hero h1 { font-size:clamp(21px,6.3vw,37px); }
+ .service h3 { font-size:21px; }
+}
+@media(forced-colors:active) { .matrix-line { color:CanvasText; background:none; } }

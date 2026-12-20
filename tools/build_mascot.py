@@ -5,12 +5,12 @@ Requires Pillow and NumPy. Run from any directory with Python.
 from pathlib import Path
 import math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets"
 SIZE = (1000, 899)
-SOURCE_SIZE = (1323, 1189)
+SOURCE_SIZE = (1316, 1195)
 
 
 def box(coords):
@@ -23,21 +23,33 @@ def save_webp(image, name):
 
 
 def make_eyes(base):
-    bounds = box((390, 440, 785, 605))
+    bounds = box((385, 425, 770, 625))
     bx, by, br, bb = bounds
     original = np.asarray(base).copy()
     clean = original.copy()
     eyes = []
-    for coords in [(410, 460, 545, 590), (630, 460, 765, 590)]:
+    contours = [
+        ((405, 440, 540, 590), [(425,445),(500,450),(530,478),(537,541),(520,582),(462,584),(442,551),(415,533),(408,486)]),
+        ((600, 460, 745, 610), [(625,474),(695,477),(728,496),(740,532),(730,580),(680,591),(640,577),(609,550),(605,503)]),
+    ]
+    for coords, contour in contours:
         x, y, r, b = box(coords)
         crop = original[y:b, x:r].copy()
         brightness = crop[:, :, :3].max(axis=2).astype(float)
-        crop[:, :, 3] = (np.clip((brightness-52)/65, 0, 1)*255).astype("uint8")
+        mask = Image.new("L", (r-x, b-y))
+        points = [(round(px*SIZE[0]/SOURCE_SIZE[0])-x, round(py*SIZE[1]/SOURCE_SIZE[1])-y)
+                  for px, py in contour]
+        ImageDraw.Draw(mask).polygon(points, fill=255)
+        mask = mask.filter(ImageFilter.GaussianBlur(1.2))
+        opacity = np.asarray(mask).astype(float)/255
+        crop[:, :, 3] = (np.clip((brightness-52)/65, 0, 1)*opacity*255).astype("uint8")
         eyes.append((x, y, Image.fromarray(crop)))
         t = np.linspace(0, 1, r-x)[None, :, None]
-        clean[y:b, x:r, :3] = (
+        fill = (
             original[y:b, x:x+1, :3]*(1-t) + original[y:b, r-1:r, :3]*t
-        ).astype("uint8")
+        )
+        clean[y:b, x:r, :3] = (fill*opacity[:, :, None]
+            + original[y:b, x:r, :3]*(1-opacity[:, :, None])).astype("uint8")
     # Include a little extra screen around each eye for the moving glow.
     w, h = br-bx, bb-by
     atlas = Image.new("RGBA", (w*3, h*5))
@@ -59,26 +71,33 @@ def make_eyes(base):
 
 
 def make_hand(base):
-    bounds = box((400, 650, 600, 830))
+    bounds = box((300, 650, 800, 855))
     x0, y0, x1, y1 = bounds
     raw = np.asarray(base)
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
-    sx_scale, sy_scale = SIZE[0]/1323, SIZE[1]/1189
-    weight = np.exp(-(((xx-515*sx_scale)/(90*sx_scale))**2
-                      + ((yy-720*sy_scale)/(75*sy_scale))**2))
+    sx_scale, sy_scale = SIZE[0]/SOURCE_SIZE[0], SIZE[1]/SOURCE_SIZE[1]
+    left = np.exp(-(((xx-470*sx_scale)/(70*sx_scale))**2
+                    + ((yy-735*sy_scale)/(48*sy_scale))**2))
+    right = np.exp(-(((xx-615*sx_scale)/(65*sx_scale))**2
+                     + ((yy-760*sy_scale)/(48*sy_scale))**2))
     edge = np.minimum.reduce([xx-x0, x1-1-xx, yy-y0, y1-1-yy])
-    weight *= np.clip(edge/12, 0, 1)
+    fade = np.clip(edge/12, 0, 1)
+    left *= fade
+    right *= fade
     w, h = x1-x0, y1-y0
     atlas = Image.new("RGBA", (w*8, h*6))
     for frame in range(48):
         phase = frame/48
         # Short presses with a pause between groups of keystrokes.
-        tap = max(math.exp(-((phase-p)/.063)**2) for p in (.16, .39, .68, .83))
-        tap *= min(1, phase*20, (1-phase)*20)
-        angle = .22*tap*weight
-        dx, dy = xx-430*sx_scale, yy-745*sy_scale
-        sx = xx + (np.cos(angle)-1)*dx + np.sin(angle)*dy - 10*sx_scale*tap*weight
-        sy = yy - np.sin(angle)*dx + (np.cos(angle)-1)*dy
+        envelope = min(1, phase*20, (1-phase)*20)
+        l_tap = max(math.exp(-((phase-p)/.045)**2) for p in (.12, .36, .61, .82))*envelope
+        r_tap = max(math.exp(-((phase-p)/.045)**2) for p in (.23, .48, .72, .91))*envelope
+        a, b = .22*l_tap*left, -.22*r_tap*right
+        lx, ly = xx-350*sx_scale, yy-750*sy_scale
+        rx, ry = xx-760*sx_scale, yy-780*sy_scale
+        sx = (xx + (np.cos(a)-1)*lx + np.sin(a)*ly - 9*sx_scale*l_tap*left
+              + (np.cos(b)-1)*rx + np.sin(b)*ry + 9*sx_scale*r_tap*right)
+        sy = yy - np.sin(a)*lx + (np.cos(a)-1)*ly - np.sin(b)*rx + (np.cos(b)-1)*ry
         sx = np.clip(sx, 0, SIZE[0]-2)
         sy = np.clip(sy, 0, SIZE[1]-2)
         ix, iy = sx.astype(int), sy.astype(int)
