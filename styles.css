@@ -657,6 +657,71 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
 }
 .portfolio-actions .case-contact { margin:0; padding:0; }
 .copy-status:not(:empty) { margin-top:5px; }
+.art-nova.project-preview {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  isolation:isolate;
+  gap:clamp(12px,3vw,26px);
+  background:
+    repeating-linear-gradient(120deg,transparent 0 29px,#bbf5660b 30px 31px,transparent 32px 50px),
+    radial-gradient(ellipse at 24% 48%,#394922,#19201b 54%,#12191a);
+}
+.nova-mark {
+  width:29%;
+  max-width:142px;
+  aspect-ratio:1;
+  object-fit:cover;
+  border:1px solid #6b843b;
+  border-radius:20%;
+  box-shadow:0 10px 24px #080e0b99,0 0 24px #b9f56624;
+}
+.nova-preview {
+  width:62%;
+  min-width:0;
+  padding:12px;
+  border:1px solid #526348;
+  border-radius:12px;
+  background:#1b2521ed;
+  box-shadow:0 9px 22px #080e0b80;
+}
+.nova-preview-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:5px;
+  color:#e7f6d2;
+  font-size:16px;
+}
+.nova-preview-head span {
+  padding:4px 7px;
+  border:1px solid #566849;
+  border-radius:6px;
+  color:#b9f566;
+  font-size:10px;
+}
+.nova-preview-label { margin:8px 0 5px; color:#b6c8a9; font-size:11px; }
+.nova-preview-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.nova-preview-items div {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  padding:6px 3px;
+  border:1px solid #44553b;
+  border-radius:7px;
+  background:#253226;
+  color:#d5e7c8;
+  font-size:10px;
+}
+.nova-preview-items svg { width:42px; height:30px; stroke:#b9f566; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+@media(max-width:650px) {
+  .nova-preview { padding:8px; }
+  .nova-preview-head { font-size:13px; }
+  .nova-preview-head span { font-size:9px; padding:3px 4px; }
+  .nova-preview-label { margin:4px 0; }
+  .nova-preview-items svg { width:32px; height:23px; }
+}
 @media(max-width:650px) {
   .card-art.project-preview { height:170px; padding:10px 12px; gap:10px; }
   .catalog-preview { padding:9px 10px; gap:5px; }
