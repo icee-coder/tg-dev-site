@@ -1,0 +1,17 @@
+name = "tg-dev-site-inquiries"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://icee-coder.github.io"
+
+[[ratelimits]]
+name = "IP_LIMIT"
+namespace_id = "740101"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "TOTAL_LIMIT"
+namespace_id = "740102"
+simple = { limit = 60, period = 60 }

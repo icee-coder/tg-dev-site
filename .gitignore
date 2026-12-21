@@ -1,2 +1,8 @@
 /pet-preview/
 __pycache__/
+**/.dev.vars
+**/.dev.vars.*
+**/.env
+**/.env.*
+**/.wrangler/
+**/node_modules/

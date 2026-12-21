@@ -11,23 +11,46 @@
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
     }
   });
-  form?.addEventListener("submit", (event) => {
+  form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = form.elements.message.value.trim();
     const contact = form.elements.contact.value.trim();
-    if (!message || !contact) return;
-    const draft = `Здравствуйте! Хочу обратиться по услуге.\n\nВопрос: ${message}\nКонтакт для ответа: ${contact}`;
-    const url = `https://t.me/iceecoder?text=${encodeURIComponent(draft)}`;
     const status = document.getElementById("inquiry-status");
-    status.replaceChildren();
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Открыть готовое сообщение в Telegram ↗";
-    link.className = "text-link";
-    status.append("Сообщение готово. Отправьте его в Telegram. ", link);
-    link.click();
+    const button = form.querySelector('[type="submit"]');
+    if (!message || !contact) {
+      status.textContent = "Заполните вопрос и контакт для ответа.";
+      return;
+    }
+    const endpoint = window.INQUIRY_ENDPOINT;
+    if (!endpoint) {
+      status.textContent = "Приём заявок ещё не подключён. Напишите мне напрямую в Telegram.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Отправляем заявку…";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, contact, website: form.elements.website.value }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        status.textContent = response.status === 400
+          ? "Проверьте вопрос и контакт. Укажите @username или email."
+          : response.status === 429
+            ? "Слишком много попыток. Попробуйте позже или напишите напрямую."
+            : "Не удалось подтвердить доставку. Можно написать напрямую в Telegram.";
+        return;
+      }
+      form.reset();
+      status.textContent = "Заявка отправлена. Спасибо! Я свяжусь с вами по указанному контакту.";
+    } catch {
+      status.textContent = "Не удалось подтвердить доставку. Можно написать напрямую в Telegram.";
+    } finally {
+      button.disabled = false;
+    }
   });
   document.querySelectorAll("[data-case]").forEach((link) => {
     const name = link.dataset.case;

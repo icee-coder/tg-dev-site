@@ -52,6 +52,36 @@ async def check(endpoint, port):
             })
             await command("Page.navigate", {"url": f"http://127.0.0.1:{port}/index.html"})
             await asyncio.sleep(1)
+            if width == 1366:
+                inquiry = await evaluate("""(async () => {
+                  const form=document.querySelector('#inquiry-form');
+                  const status=document.querySelector('#inquiry-status');
+                  const submit=async () => {
+                    form.elements.message.value='Тест';
+                    form.elements.contact.value='@test_user';
+                    form.requestSubmit();
+                    await new Promise(r=>setTimeout(r,20));
+                  };
+                  window.INQUIRY_ENDPOINT='';
+                  await submit();
+                  const unconfigured=status.textContent.length>0 && !!form.elements.message.value;
+                  window.INQUIRY_ENDPOINT='https://example.invalid/inquiry';
+                  let payload;
+                  window.fetch=async (_url,options)=>{
+                    payload=JSON.parse(options.body);
+                    return Response.json({ok:false},{status:502});
+                  };
+                  await submit();
+                  const retained=!!form.elements.message.value && !form.querySelector('[type=submit]').disabled;
+                  window.fetch=async (_url,options)=>{
+                    payload=JSON.parse(options.body);
+                    return Response.json({ok:true});
+                  };
+                  await submit();
+                  return {unconfigured,retained,sent:payload?.contact==='@test_user',
+                    reset:!form.elements.message.value && !form.elements.contact.value};
+                })()""")
+                assert all(inquiry.values()), f"Inquiry flow failed: {inquiry}"
             if width >= 651:
                 alignment = await evaluate("""(() => {
                   const cards=[...document.querySelectorAll('.service-list > .service')];
