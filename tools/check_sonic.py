@@ -50,7 +50,7 @@ async def check(endpoint, port):
             })
             await command("Page.navigate", {"url": f"http://127.0.0.1:{port}/index.html"})
             await asyncio.sleep(1)
-            await evaluate("document.querySelector('#sonic-converter').scrollIntoView({block:'center',behavior:'instant'})")
+            await evaluate("document.querySelector('#tvoya-skidka').scrollIntoView({block:'start',behavior:'instant'})")
             await asyncio.sleep(.4)
             result = await evaluate("""(async()=>{
               const card=document.querySelector('#sonic-converter'), img=card.querySelector('img');
@@ -67,10 +67,9 @@ async def check(endpoint, port):
             assert result["scrollWidth"] <= width and result["image"] > 0
             assert result["copied"] == "@FastConvertrobot"
             assert result["link"] == "https://t.me/FastConvertrobot"
-            assert len(set(result["heights"])) == 1
-            if width == 390:
+            if width in (1366, 390):
                 shot = await command("Page.captureScreenshot", {"format": "png"})
-                (Path(tempfile.gettempdir()) / "sonic-mobile-review.png").write_bytes(base64.b64decode(shot["data"]))
+                (Path(tempfile.gettempdir()) / f"sonic-review-{width}.png").write_bytes(base64.b64decode(shot["data"]))
 
 
 def main():

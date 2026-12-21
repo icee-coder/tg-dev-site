@@ -31,7 +31,7 @@
   });
   document.querySelectorAll("[data-case]").forEach((link) => {
     const name = link.dataset.case;
-    const draft = `Здравствуйте! Хочу обсудить задачу по примеру «${name}». `;
+    const draft = `Здравствуйте! Хочу заказать услугу по примеру «${name}».`;
     link.href = `https://t.me/iceecoder?text=${encodeURIComponent(draft)}`;
   });
 
