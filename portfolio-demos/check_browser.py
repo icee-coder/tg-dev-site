@@ -36,7 +36,7 @@ async def check(endpoint, port):
             if "exceptionDetails" in result: raise RuntimeError(result["exceptionDetails"])
             return result["result"].get("value")
         for width, height in [(1366, 900), (390, 844), (320, 720)]:
-            await cmd("Emulation.setDeviceMetricsOverride", {"width":width,"height":height,"deviceScaleFactor":1,"mobile":False})
+            await cmd("Emulation.setDeviceMetricsOverride", {"width":width,"height":height,"deviceScaleFactor":1,"mobile":width<700})
             for site in ["coffee", "museum", "hotel"]:
                 await cmd("Page.navigate", {"url":f"http://127.0.0.1:{port}/{site}/"})
                 await asyncio.sleep(.8)
@@ -45,6 +45,47 @@ async def check(endpoint, port):
                   title:document.title}))()""")
                 assert state["scroll"] <= width, (site, width, state)
                 assert not state["broken"], (site, state)
+                layout = await evaluate("""(() => {
+                  const rect = e => e.getBoundingClientRect();
+                  const overlaps = (a,b) => a.left < b.right-1 && a.right > b.left+1
+                    && a.top < b.bottom-1 && a.bottom > b.top+1;
+                  const fields = [...document.querySelectorAll('.shopFilters label,.museumFilters label,.roomFilter label')];
+                  const actions = [...document.querySelectorAll('.cardActions')];
+                  return {
+                    filterOverlap: fields.some((a,i)=>fields.slice(i+1).some(b=>overlaps(rect(a),rect(b)))),
+                    actionOverlap: actions.some(group=>{
+                      const children=[...group.children];
+                      return children.some((a,i)=>children.slice(i+1).some(b=>overlaps(rect(a),rect(b))));
+                    }),
+                    overflow: [...document.querySelectorAll('main *')].filter(e=>{
+                      if(e.closest('.shopVisual,.travelHero')) return false;
+                      const r=rect(e); return r.width && (r.right>innerWidth+1 || r.left < -1);
+                    }).map(e=>e.className).slice(0,8)
+                  };
+                })()""")
+                assert not layout["filterOverlap"] and not layout["actionOverlap"], (site,width,layout)
+                assert not layout["overflow"], (site,width,layout)
+                dialog = await evaluate("""(() => {
+                  const opener=document.querySelector('[data-detail],[data-work],[data-room]');
+                  opener.click();
+                  const d=document.querySelector('dialog[open]'), r=d.getBoundingClientRect();
+                  const result={open:!!d, left:r.left, right:r.right, height:r.height,
+                    scrollWidth:d.scrollWidth, clientWidth:d.clientWidth};
+                  d.querySelector('[data-close]').click();
+                  return result;
+                })()""")
+                assert dialog["open"] and dialog["left"] >= -1 and dialog["right"] <= width+1, (site,width,dialog)
+                assert dialog["scrollWidth"] <= dialog["clientWidth"]+1, (site,width,dialog)
+                if width == 390 and os.environ.get("SCREENSHOT_DIR"):
+                    focus = {
+                        "coffee":"document.querySelector('.shopFilters').scrollIntoView({block:'center',behavior:'instant'})",
+                        "museum":"document.querySelector('[data-work=bedroom]').click()",
+                        "hotel":"document.querySelector('.roomCard').scrollIntoView({block:'center',behavior:'instant'})"
+                    }
+                    await evaluate(focus[site])
+                    shot = await cmd("Page.captureScreenshot", {"format":"png"})
+                    Path(os.environ["SCREENSHOT_DIR"], "mobile-"+site+".png").write_bytes(base64.b64decode(shot["data"]))
+                    await evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
                 tests = {
                     "coffee": """(() => {document.querySelector('[data-detail]').click();let a=document.querySelector('#productDialog').open;
                       document.querySelector('#productDialog [data-close]').click();document.querySelector('[data-add]').click();

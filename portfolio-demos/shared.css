@@ -1,1 +1,37 @@
 @import url("./base.css");
+
+/* Shared layouts for filters, cards and dialogs. */
+.cardActions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:15px}
+.cardActions a{overflow-wrap:anywhere}
+.roomPhoto,.artPhoto,.productPhoto{display:block;width:100%;padding:0;border:0;overflow:hidden}
+.roomPhoto img,.artPhoto img,.productPhoto img{display:block}
+.roomBody{padding:20px}
+.roomCard{min-width:0;overflow:hidden}
+dialog{width:min(92vw,760px)}
+dialog .close{position:sticky;top:0;z-index:2;background:inherit}
+
+@media(max-width:700px){
+  header{flex-wrap:wrap;gap:8px 12px}
+  header nav{display:flex;flex-wrap:wrap;gap:4px 16px;overflow:visible;white-space:normal;padding:0}
+  header nav a{display:inline-flex;align-items:center;min-height:36px}
+  .coffee .shopFilters,.museum .museumFilters,.hotel .roomFilter{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+  }
+  .shopFilters label,.shopFilters label:first-child,
+  .museumFilters label,.museumFilters label:first-child,.roomFilter label{
+    min-width:0;width:100%;
+  }
+  input:not([type=range]),select{width:100%;min-width:0;font-size:16px;min-height:44px}
+  dialog{
+    width:calc(100% - 24px);max-width:calc(100% - 24px);
+    max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+    padding:16px;overscroll-behavior:contain;
+  }
+  dialog .close{min-height:44px}
+  .detailLayout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .detailLayout img,.detailArt{max-height:42vh;object-fit:contain}
+  .cardActions{gap:8px}
+  .cardActions button,.cardActions a{min-height:44px}
+  .cardActions a{display:inline-flex;align-items:center}
+  .roomBody{padding:16px}
+}
