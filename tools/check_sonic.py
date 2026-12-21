@@ -109,6 +109,15 @@ async def check(endpoint, port):
             if width in (1366, 390):
                 shot = await command("Page.captureScreenshot", {"format": "png"})
                 (Path(tempfile.gettempdir()) / f"sonic-review-{width}.png").write_bytes(base64.b64decode(shot["data"]))
+                await evaluate("document.querySelector('#moderation').scrollIntoView({block:'center',behavior:'instant'})")
+                await asyncio.sleep(.2)
+                shot = await command("Page.captureScreenshot", {"format": "png"})
+                (Path(tempfile.gettempdir()) / f"moderation-review-{width}.png").write_bytes(base64.b64decode(shot["data"]))
+            assert await evaluate("""(() => {
+              const card=document.querySelector('#moderation');
+              return !card.querySelector('details') && !!card.querySelector('.case-contact') &&
+                card.querySelectorAll('.moderation-preview-grid span').length === 4;
+            })()""")
 
 
 def main():
