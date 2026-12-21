@@ -667,17 +667,19 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
     repeating-linear-gradient(120deg,transparent 0 29px,#bbf5660b 30px 31px,transparent 32px 50px),
     radial-gradient(ellipse at 24% 48%,#394922,#19201b 54%,#12191a);
 }
-.nova-mark {
-  width:29%;
-  max-width:142px;
+.nova-emblem {
+  flex:none;
+  width:clamp(72px,27%,144px);
   aspect-ratio:1;
-  object-fit:cover;
-  border:1px solid #6b843b;
-  border-radius:20%;
-  box-shadow:0 10px 24px #080e0b99,0 0 24px #b9f56624;
+  overflow:hidden;
+  border:1px solid #68853c;
+  border-radius:23%;
+  background:#080d08;
+  box-shadow:0 10px 24px #080e0b99,0 0 30px #b9f56635;
 }
+.nova-emblem img { display:block; width:100%; height:100%; object-fit:contain; }
 .nova-preview {
-  width:62%;
+  flex:1;
   min-width:0;
   padding:12px;
   border:1px solid #526348;
