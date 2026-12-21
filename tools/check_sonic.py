@@ -41,15 +41,54 @@ async def check(endpoint, port):
             result = await command("Runtime.evaluate", {
                 "expression": expression, "returnByValue": True, "awaitPromise": True
             })
+            if "exceptionDetails" in result:
+                raise RuntimeError(result["exceptionDetails"])
             return result["result"].get("value")
 
         await command("Page.enable")
-        for width, height in [(1366, 900), (390, 844), (320, 720)]:
+        for width, height in [(1366, 900), (850, 900), (390, 844), (320, 720)]:
             await command("Emulation.setDeviceMetricsOverride", {
                 "width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 700
             })
             await command("Page.navigate", {"url": f"http://127.0.0.1:{port}/index.html"})
             await asyncio.sleep(1)
+            if width >= 651:
+                alignment = await evaluate("""(() => {
+                  const cards=[...document.querySelectorAll('.service-list > .service')];
+                  const columns=innerWidth>1000 ? 3 : 2;
+                  const rows=[];
+                  for (let i=0;i<cards.length;i+=columns) {
+                    const group=cards.slice(i,i+columns);
+                    rows.push(Array.from({length:6},(_,child)=>{
+                      const tops=group.map(c=>c.children[child].getBoundingClientRect().top);
+                      return Math.max(...tops)-Math.min(...tops);
+                    }));
+                  }
+                  return rows;
+                })()""")
+                print("Service alignment", width, alignment)
+                assert all(delta <= 1 for row in alignment for delta in row), "Service rows are misaligned"
+                fits = await evaluate("""[...document.querySelectorAll('.service-list > .service')].every(c=>{
+                  const box=c.getBoundingClientRect();
+                  return [...c.children].every(e=>{
+                    const r=e.getBoundingClientRect();
+                    return r.left >= box.left && r.right <= box.right + 1;
+                  });
+                })""")
+                assert fits, "Service content exceeds card bounds"
+                expanded = await evaluate("""(() => {
+                  const cards=[...document.querySelectorAll('.service-list > .service')];
+                  const detail=cards[0].querySelector('details');
+                  detail.open=true;
+                  const links=cards.slice(0,innerWidth>1000 ? 3 : 2).map(c=>c.querySelector('.text-link').getBoundingClientRect().top);
+                  detail.open=false;
+                  return Math.max(...links)-Math.min(...links);
+                })()""")
+                assert expanded <= 1, "Action links misalign when a scenario opens"
+                if width == 1366:
+                    await evaluate("document.querySelector('#services').scrollIntoView({block:'start',behavior:'instant'})")
+                    shot = await command("Page.captureScreenshot", {"format": "png"})
+                    (Path(tempfile.gettempdir()) / "services-review.png").write_bytes(base64.b64decode(shot["data"]))
             await evaluate("document.querySelector('#tvoya-skidka').scrollIntoView({block:'start',behavior:'instant'})")
             await asyncio.sleep(.4)
             result = await evaluate("""(async()=>{

@@ -670,3 +670,21 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
   .sonic-preview-formats { gap:5px; }
   .sonic-preview-formats span { padding:3px 5px; }
 }
+
+/* Share the six content rows across service cards in each visual row. */
+@supports (grid-template-rows:subgrid) {
+  @media(min-width:651px) {
+    .service-list { column-gap:18px; row-gap:0; }
+    .service-list > .service:nth-child(n) {
+      display:grid;
+      grid-row:span 6;
+      grid-template-columns:minmax(0,1fr);
+      grid-template-rows:subgrid;
+      row-gap:0;
+      margin-bottom:18px;
+    }
+    .service-list > .service:nth-child(n) > h3 { max-width:none; }
+    .service-list > .service:nth-child(n) > .service-detail { align-self:start; }
+    .service-list > .service:nth-child(n) > .text-link { align-self:end; }
+  }
+}
