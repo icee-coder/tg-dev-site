@@ -8,7 +8,7 @@ const env = {
   IP_LIMIT: { limit: async () => ({ success: true }) },
   TOTAL_LIMIT: { limit: async () => ({ success: true }) }
 };
-function request(body = { message: "Вопрос", contact: "@test_user" }, headers = {}, method = "POST") {
+function request(body = { name: "Анна", message: "Вопрос", contact: "@test_user" }, headers = {}, method = "POST") {
   return new Request("https://example.workers.dev/inquiry", {
     method, headers: { Origin: origin, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.1", ...headers },
     ...(method === "POST" ? { body: JSON.stringify(body) } : {})
@@ -20,6 +20,7 @@ test("delivers only to configured owner and confirms Telegram success", async (t
     assert.equal(url, "https://api.telegram.org/bottest-token/sendMessage");
     const payload = JSON.parse(options.body);
     assert.equal(payload.chat_id, "123");
+    assert.match(payload.text, /Анна/);
     assert.match(payload.text, /@test_user/);
     return Response.json({ ok: true });
   });
@@ -33,10 +34,10 @@ test("delivers only to configured owner and confirms Telegram success", async (t
 test("rejects foreign origins, invalid inputs, oversized bodies and spam", async () => {
   assert.equal((await worker.fetch(request(undefined, { Origin: "https://evil.example" }), env)).status, 403);
   for (const body of [
-    { message: "", contact: "@test_user" },
-    { message: "Hello", contact: "invalid" },
-    { message: "x".repeat(9000), contact: "@test_user" },
-    { message: "Hello", contact: "@test_user", website: "spam" }
+    { name: "Анна", message: "", contact: "@test_user" },
+    { name: "Анна", message: "Hello", contact: "bad!" },
+    { name: "Анна", message: "x".repeat(9000), contact: "@test_user" },
+    { name: "Анна", message: "Hello", contact: "@test_user", website: "spam" }
   ]) assert.equal((await worker.fetch(request(body), env)).status, 400);
   assert.equal((await worker.fetch(request(undefined, {}, "OPTIONS"), env)).status, 204);
 });

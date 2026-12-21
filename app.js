@@ -1,3 +1,5 @@
+import { validateInquiry } from "./inquiry-worker/validation.js?v=2";
+
 (() => {
   "use strict";
   const dialog = document.getElementById("inquiry");
@@ -11,14 +13,38 @@
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
     }
   });
+  const fields = ["name", "message", "contact"];
+  const touched = new Set();
+  const readForm = () => Object.fromEntries(fields.map(key => [key, form.elements.namedItem(key).value]));
+  const showError = (key, error = "") => {
+    const input = form.elements.namedItem(key);
+    document.getElementById(`error-${key}`).textContent = error;
+    if (error) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  };
+  fields.forEach(key => {
+    const input = form?.elements.namedItem(key);
+    input?.addEventListener("blur", () => {
+      touched.add(key);
+      showError(key, validateInquiry(readForm()).errors[key]);
+    });
+    input?.addEventListener("input", () => {
+      if (touched.has(key)) showError(key, validateInquiry(readForm()).errors[key]);
+      document.getElementById("inquiry-status").textContent = "";
+    });
+  });
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const message = form.elements.message.value.trim();
-    const contact = form.elements.contact.value.trim();
     const status = document.getElementById("inquiry-status");
     const button = form.querySelector('[type="submit"]');
-    if (!message || !contact) {
-      status.textContent = "Заполните вопрос и контакт для ответа.";
+    if (button.disabled) return;
+    const data = readForm();
+    const { errors } = validateInquiry(data);
+    fields.forEach(key => { touched.add(key); showError(key, errors[key]); });
+    const firstError = fields.find(key => errors[key]);
+    if (firstError) {
+      status.textContent = "";
+      form.elements.namedItem(firstError).focus();
       return;
     }
     const endpoint = window.INQUIRY_ENDPOINT;
@@ -32,19 +58,28 @@
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, contact, website: form.elements.website.value }),
+        body: JSON.stringify({ ...data, website: form.elements.website.value }),
         signal: AbortSignal.timeout(15000)
       });
       const result = await response.json();
       if (!response.ok || !result.ok) {
+        if (response.status === 400 && result.errors) {
+          fields.forEach(key => showError(key, result.errors[key]));
+          const invalid = fields.find(key => result.errors[key]);
+          if (invalid) form.elements.namedItem(invalid).focus();
+          status.textContent = "Исправьте отмеченные поля.";
+          return;
+        }
         status.textContent = response.status === 400
-          ? "Проверьте вопрос и контакт. Укажите @username или email."
+          ? "Проверьте заполненные поля и повторите отправку."
           : response.status === 429
             ? "Слишком много попыток. Попробуйте позже или напишите напрямую."
             : "Не удалось подтвердить доставку. Можно написать напрямую в Telegram.";
         return;
       }
       form.reset();
+      touched.clear();
+      fields.forEach(key => showError(key));
       status.textContent = "Заявка отправлена. Спасибо! Я свяжусь с вами по указанному контакту.";
     } catch {
       status.textContent = "Не удалось подтвердить доставку. Можно написать напрямую в Telegram.";

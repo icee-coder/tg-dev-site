@@ -1,3 +1,5 @@
+import { validateInquiry } from "./validation.js";
+
 const MAX_BODY = 8192;
 
 function reply(status, body, origin) {
@@ -71,16 +73,15 @@ export default {
     let data;
     try { data = await readBody(request); }
     catch { return reply(400, { ok: false }, allowed); }
-    if (!data || typeof data.message !== "string" || typeof data.contact !== "string" ||
-        (data.website && data.website !== "")) return reply(400, { ok: false }, allowed);
-    const message = data.message.trim();
-    const contact = data.contact.trim();
-    const validContact = /^@[A-Za-z0-9_]{5,32}$/.test(contact) ||
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-    if (!message || message.length > 2000 || contact.length > 160 || !validContact) {
-      return reply(400, { ok: false }, allowed);
-    }
-    const text = `Новая заявка с сайта-визитки\n\nВопрос: ${message}\nКонтакт: ${contact}`;
+    if (!data || (data.website && data.website !== "")) return reply(400, { ok: false }, allowed);
+    // Older open tabs may still submit the previous form without a name.
+    const { errors, value } = validateInquiry({
+      ...data, name: data.name === undefined ? "Не указано" : data.name
+    });
+    if (Object.keys(errors).length) return reply(400, { ok: false, errors }, allowed);
+    const { name, message, contact, contactType } = value;
+    const contactLabel = { telegram: "Telegram", email: "Email", phone: "Телефон" }[contactType];
+    const text = `Новая заявка с сайта-визитки\n\nИмя: ${name}\nВопрос: ${message}\n${contactLabel}: ${contact}`;
     try {
       const response = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
         method: "POST", headers: { "Content-Type": "application/json" },

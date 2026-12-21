@@ -54,7 +54,7 @@ def wrangler(args, secret=None):
 def verify_endpoint(endpoint):
     if not re.fullmatch(r"https://[a-z0-9.-]+\.workers\.dev/inquiry", endpoint, re.I):
         raise RuntimeError("Укажите HTTPS-адрес Worker с окончанием /inquiry.")
-    payload = json.dumps({"message": "Тест подключения формы", "contact": "@test_user"}).encode()
+    payload = json.dumps({"name": "Тест", "message": "Тест подключения формы", "contact": "@test_user"}).encode()
     request = Request(endpoint, data=payload, headers={
         "Content-Type": "application/json",
         "Origin": "https://icee-coder.github.io",

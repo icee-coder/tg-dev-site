@@ -732,3 +732,14 @@ dialog::backdrop { background:#000a; backdrop-filter:blur(5px); }
   .moderation-preview-grid { gap:5px; }
   .moderation-preview-grid span { padding:6px; font-size:11px; }
 }
+
+#inquiry-form .field-error, #inquiry-form .field-hint {
+  font-size:12px;
+  line-height:1.4;
+  margin-top:-5px;
+}
+#inquiry-form .field-error { color:#ffb1b8; }
+#inquiry-form .field-hint { color:var(--muted); }
+#inquiry-form .field-error:empty, #inquiry-status:empty { display:none; }
+#inquiry-form [aria-invalid="true"] { border-color:#f38b99; }
+#inquiry-form [aria-invalid="true"]:focus { outline-color:#f38b99; }

@@ -13,11 +13,11 @@
   <title>Семён — IT-решения для бизнеса</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=moderation7">
+  <link rel="stylesheet" href="styles.css?v=inquiry2">
   <link rel="stylesheet" href="terminal.css">
   <script src="mesh.js?v=mobile3" defer></script>
   <script src="inquiry-config.js?v=1" defer></script>
-  <script src="app.js?v=inquiry1" defer></script>
+  <script type="module" src="app.js?v=inquiry2"></script>
   <script src="hover-art.js" defer></script>
   <script src="mascot.js" defer></script>
   <script src="contact-scene.js?v=mobile5" defer></script>
@@ -147,13 +147,19 @@
     </section>
   </main>
   <dialog id="inquiry" aria-labelledby="inquiry-title">
-    <form id="inquiry-form">
+    <form id="inquiry-form" novalidate>
       <button class="dialog-close" type="button" aria-label="Закрыть">×</button>
       <h2 id="inquiry-title">Оставить заявку</h2>
+      <label for="inquiry-name">Как к вам обращаться?</label>
+      <input id="inquiry-name" name="name" required maxlength="80" autocomplete="name" placeholder="Ваше имя" aria-describedby="error-name">
+      <span class="field-error" id="error-name" aria-live="polite"></span>
       <label for="inquiry-message">Ваш вопрос</label>
-      <textarea id="inquiry-message" name="message" required maxlength="2000" rows="5" placeholder="Введите ваш вопрос"></textarea>
+      <textarea id="inquiry-message" name="message" required maxlength="2000" rows="5" placeholder="Введите ваш вопрос" aria-describedby="error-message"></textarea>
+      <span class="field-error" id="error-message" aria-live="polite"></span>
       <label for="inquiry-contact">Контакт для обратной связи</label>
-      <input id="inquiry-contact" name="contact" required maxlength="160" placeholder="@username или email" autocomplete="email">
+      <input id="inquiry-contact" name="contact" required maxlength="254" placeholder="@username, email или +7…" autocomplete="off" aria-describedby="contact-hint error-contact">
+      <span class="field-hint" id="contact-hint">Telegram, email или телефон с кодом страны.</span>
+      <span class="field-error" id="error-contact" aria-live="polite"></span>
       <div hidden><label>Сайт <input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="button primary" type="submit">Отправить заявку</button>
       <p id="inquiry-status" role="status" aria-live="polite"></p>

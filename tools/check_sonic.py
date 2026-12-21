@@ -57,6 +57,7 @@ async def check(endpoint, port):
                   const form=document.querySelector('#inquiry-form');
                   const status=document.querySelector('#inquiry-status');
                   const submit=async () => {
+                    form.elements.name.value='Тест';
                     form.elements.message.value='Тест';
                     form.elements.contact.value='@test_user';
                     form.requestSubmit();
@@ -73,12 +74,20 @@ async def check(endpoint, port):
                   };
                   await submit();
                   const retained=!!form.elements.message.value && !form.querySelector('[type=submit]').disabled;
+                  const sent=payload?.contact==='@test_user';
+                  form.elements.contact.value='@семен';
+                  form.requestSubmit();
+                  const invalid=!!document.querySelector('#error-contact').textContent &&
+                    form.elements.contact.getAttribute('aria-invalid')==='true';
                   window.fetch=async (_url,options)=>{
                     payload=JSON.parse(options.body);
                     return Response.json({ok:true});
                   };
-                  await submit();
-                  return {unconfigured,retained,sent:payload?.contact==='@test_user',
+                  form.elements.contact.value='+7 999 123-45-67';
+                  form.requestSubmit();
+                  await new Promise(r=>setTimeout(r,20));
+                  return {unconfigured,retained,sent,
+                    phone:payload?.contact==='+7 999 123-45-67',invalid,
                     reset:!form.elements.message.value && !form.elements.contact.value};
                 })()""")
                 assert all(inquiry.values()), f"Inquiry flow failed: {inquiry}"
