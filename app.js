@@ -51,15 +51,28 @@
     });
   });
 
-  const copy = document.getElementById("copy-handle");
-  const status = document.getElementById("copy-status");
-  copy?.addEventListener("click", async () => {
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText("@iceecoder");
-      status.textContent = "Ник скопирован";
-    } catch {
-      status.textContent = "Скопируйте ник вручную: @iceecoder";
-    }
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const value = button.dataset.copy;
+      const status = button.closest(".card-content")?.querySelector(".copy-status");
+      let copied = false;
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        }
+      } catch { /* Try the selection fallback below. */ }
+      if (!copied) {
+        const field = document.createElement("textarea");
+        field.value = value;
+        field.style.cssText = "position:fixed;left:-9999px;top:0";
+        document.body.append(field);
+        field.select();
+        try { copied = document.execCommand("copy"); } catch { /* Manual copy remains available. */ }
+        field.remove();
+        button.focus();
+      }
+      if (status) status.textContent = copied ? "Ник скопирован" : `Скопируйте вручную: ${value}`;
+    });
   });
 })();
